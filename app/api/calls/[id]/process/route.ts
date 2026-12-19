@@ -7,6 +7,8 @@ export const maxDuration = 60;
 
 // Transcribes (if needed) and scores one call. Only founders and the call's
 // company admins may run it. Add ?fresh=1 to transcribe again.
+// ?step=transcribe or ?step=score runs one half, so each request stays short
+// on hosts with tight function time limits (Netlify free: about 10 seconds).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const sb = await supabaseServer();
@@ -20,11 +22,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   if (!call.recording_path) return NextResponse.json({ error: 'No recording uploaded' }, { status: 400 });
 
   const db = supabaseAdmin();
-  const fresh = new URL(request.url).searchParams.get('fresh') === '1';
+  const sp = new URL(request.url).searchParams;
+  const fresh = sp.get('fresh') === '1';
+  const step = sp.get('step');
   try {
     let transcript = call.transcript as string | null;
     let duration: number | null = null;
-    if (!transcript || fresh) {
+    if ((!transcript || fresh) && step !== 'score') {
       await db.from('calls').update({ status: 'transcribing', error: null }).eq('id', id);
       const { data: file, error } = await db.storage.from('recordings').download(call.recording_path);
       if (error || !file) throw new Error('Could not read the recording');
@@ -35,6 +39,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         transcript, ...(duration != null ? { duration_seconds: Math.round(duration) } : {}),
       }).eq('id', id);
     }
+    if (step === 'transcribe') {
+      await db.from('calls').update({ status: 'scoring', error: null }).eq('id', id);
+      return NextResponse.json({ ok: true, step: 'transcribed' });
+    }
+    if (!transcript) throw new Error('No transcript yet');
     await db.from('calls').update({ status: 'scoring', error: null }).eq('id', id);
     const [{ data: ps }, { data: rules }] = await Promise.all([
       db.from('scorecard_parameters').select('id, name, description, max_score, position').eq('company_id', call.company_id).eq('active', true).order('position'),

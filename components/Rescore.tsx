@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { processCall } from '@/lib/process-client';
 
 export function Rescore({ callId, label = 'Score again' }: { callId: string; label?: string }) {
   const router = useRouter();
@@ -8,9 +9,8 @@ export function Rescore({ callId, label = 'Score again' }: { callId: string; lab
   const [msg, setMsg] = useState('');
   async function go() {
     setBusy(true); setMsg('Working, about a minute...');
-    const res = await fetch(`/api/calls/${callId}/process`, { method: 'POST' });
-    const body = await res.json().catch(() => ({}));
-    setMsg(res.ok ? 'Done.' : `Failed: ${body.error || res.statusText}`);
+    const err = await processCall(callId);
+    setMsg(err ? `Failed: ${err}` : 'Done.');
     setBusy(false);
     router.refresh();
   }

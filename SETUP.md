@@ -1,6 +1,8 @@
 # AI EYE setup (free tier)
 
-Never paste secret keys into chat, code or GitHub. Secret keys go only into Vercel's Environment Variables screen.
+Hosting: **Netlify free plan** (allows commercial use, no card needed). The app also runs on Vercel, Hostinger (Node.js hosting) or AWS without code changes.
+
+Never paste secret keys into chat, code or GitHub. Secret keys go only into Netlify's Environment variables screen.
 
 ## 1. Supabase (database, login, recordings)
 1. supabase.com > New project > name `ai-eye`, region **Mumbai (ap-south-1)**. Save the database password somewhere safe.
@@ -16,25 +18,26 @@ Never paste secret keys into chat, code or GitHub. Secret keys go only into Verc
 4. Copy the Client ID and Client secret.
 5. Supabase > **Authentication > Sign In / Providers > Google**: turn on, paste both, save.
 6. Supabase > **Authentication > URL Configuration**:
-   - Site URL: your live address (Vercel address first, your domain later).
-   - Redirect URLs: add `https://<your-app>.vercel.app/**` and later `https://<your-domain>/**`.
+   - Site URL: your live address (the `.netlify.app` address first, your domain later).
+   - Redirect URLs: add `https://<your-app>.netlify.app/**` and later `https://<your-domain>/**`.
 
 ## 3. Groq (transcription and scoring, free tier)
-console.groq.com > API Keys > Create. Copy it straight into Vercel (next step).
+console.groq.com > API Keys > Create. Copy it straight into Netlify (next step).
 
-## 4. Vercel (hosting)
-1. vercel.com > Add New > Project > import the `ai-eye` GitHub repo.
-2. Environment Variables:
+## 4. Netlify (hosting)
+1. netlify.com > sign up with GitHub > Add new project > Import an existing project > GitHub > `ai-eye`.
+2. Before deploying, open **Environment variables** and add:
    - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = anon / publishable key
    - `SUPABASE_SERVICE_ROLE_KEY` = service_role / secret key
    - `GROQ_API_KEY` = Groq key
-3. Deploy. Open the address, sign in with your founder Google account.
+3. Deploy. Open the `.netlify.app` address and sign in with your founder Google account.
 
 ## 5. Domain
-Vercel > Project > Settings > Domains > add your domain and follow the DNS records it shows. Then add the domain to Supabase URL Configuration (step 2.6).
+Netlify > Project > Domain management > Add a domain, then follow the DNS records it shows (free HTTPS included). Then add the domain to Supabase URL Configuration (step 2.6).
 
 ## Free-tier limits to watch
 - Supabase free: 500 MB database, 1 GB recordings, project pauses after 7 days with no activity.
 - Groq free: rate limited (roughly a few hours of audio per day); files up to 25 MB.
-- Vercel Hobby is for non-commercial use. Upgrade or move before charging customers.
+- Netlify free: 300 credits a month. If they run out, the site pauses until next month, so watch the usage emails.
+- Each call is processed as two short requests (transcribe, then score) to fit Netlify's short function time limit.

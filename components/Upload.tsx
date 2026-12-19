@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabaseBrowser } from '@/lib/supabase/client';
+import { processCall } from '@/lib/process-client';
 
 const MAX_MB = 25; // Groq free tier file limit
 
@@ -38,9 +39,8 @@ export function Upload({ companyId, executives }: { companyId: string; executive
       setMsg('Uploaded. Transcribing and scoring, this takes about a minute...');
       form.reset();
       router.refresh();
-      const res = await fetch(`/api/calls/${call.id}/process`, { method: 'POST' });
-      const body = await res.json().catch(() => ({}));
-      setMsg(res.ok ? 'Done. The call is scored.' : `Scoring failed: ${body.error || res.statusText}`);
+      const err = await processCall(call.id);
+      setMsg(err ? `Scoring failed: ${err}` : 'Done. The call is scored.');
     } catch (err) {
       setMsg(`Upload failed: ${(err as Error).message}`);
     } finally {

@@ -1,6 +1,6 @@
 # AI EYE
 
-AI audits for sales calls. Next.js app on Vercel, Supabase for Google login, database and recording storage, Groq for transcription (Whisper) and scoring.
+AI audits for sales calls. Next.js app on Netlify (free plan, commercial use allowed; also runs on Vercel, Hostinger or AWS), Supabase for Google login, database and recording storage, Groq for transcription (Whisper) and scoring.
 
 ## Panels and access
 - **Founder**: every company, every call, every dispute. Added only by SQL (`supabase/seed-founder.sql`).
