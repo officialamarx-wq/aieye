@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Gate } from '@/components/Gate';
 import { Msg, CallsTable, CALL_SELECT, avgScore, fmtDate, type CallRow } from '@/components/ui';
 import { DisputeList, DISPUTE_SELECT, type DisputeRow } from '@/components/DisputeList';
+import { TeachAI } from '@/components/TeachAI';
 import { sb } from '@/lib/sb';
 
 type Company = { id: string; name: string; plan: string };
@@ -101,6 +102,7 @@ function Founder() {
             </tbody>
           </table></div>
         </div>
+        <TeachAI companyId={null} companies={companies} onMsg={setMsg} />
         <div className="card" style={{ marginTop: 16 }}>
           <h3>Website bookings ({leads.filter((x) => x.status === 'new').length} new)</h3>
           {!leads.length && <p className="mute">No bookings yet.</p>}

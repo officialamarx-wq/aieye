@@ -35,10 +35,10 @@ async function processOne(call) {
   await db.from('calls').update({ status: 'scoring' }).eq('id', call.id);
   const [{ data: ps }, { data: rules }] = await Promise.all([
     db.from('scorecard_parameters').select('id, name, description, max_score, position').eq('company_id', call.company_id).eq('active', true).order('position'),
-    db.from('learned_rules').select('rule').eq('company_id', call.company_id).eq('active', true).order('created_at'),
+    db.from('learned_rules').select('rule, company_id, parameter:scorecard_parameters(name)').or(`company_id.eq.${call.company_id},company_id.is.null`).eq('active', true).order('created_at'),
   ]);
   if (!ps?.length) throw new Error('The scorecard has no parameters');
-  const audit = await scoreCall(transcript, ps.map(({ id, name, description, max_score }) => ({ id, name, description, max_score })), (rules ?? []).map((r) => r.rule));
+  const audit = await scoreCall(transcript, ps.map(({ id, name, description, max_score }) => ({ id, name, description, max_score })), (rules ?? []).map((r) => (r.parameter?.name ? `[${r.parameter.name}] ` : '') + r.rule));
   await db.from('call_scores').delete().eq('call_id', call.id);
   const rows = audit.scores.map((s) => {
     const p = ps.find((x) => x.id === s.parameter_id);

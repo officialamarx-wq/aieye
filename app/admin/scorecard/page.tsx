@@ -1,22 +1,16 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { AdminShell, type AdminCtx } from '@/components/AdminShell';
-import { fmtDate } from '@/components/ui';
+import { TeachAI } from '@/components/TeachAI';
 import { sb } from '@/lib/sb';
 
 type Param = { id: string; name: string; description: string; max_score: number; position: number };
-type Rule = { id: string; rule: string; active: boolean; created_at: string; parameter: { name: string } | null };
 
 function Scorecard({ ctx }: { ctx: AdminCtx }) {
   const [params, setParams] = useState<Param[]>([]);
-  const [rules, setRules] = useState<Rule[]>([]);
   const load = useCallback(async () => {
-    const [{ data: p }, { data: r }] = await Promise.all([
-      sb().from('scorecard_parameters').select('id, name, description, max_score, position').eq('company_id', ctx.companyId).eq('active', true).order('position'),
-      sb().from('learned_rules').select('id, rule, active, created_at, parameter:scorecard_parameters(name)').eq('company_id', ctx.companyId).order('created_at', { ascending: false }),
-    ]);
+    const { data: p } = await sb().from('scorecard_parameters').select('id, name, description, max_score, position').eq('company_id', ctx.companyId).eq('active', true).order('position');
     setParams((p ?? []) as Param[]);
-    setRules((r ?? []) as unknown as Rule[]);
   }, [ctx.companyId]);
   useEffect(() => { load(); }, [load]);
 
@@ -43,10 +37,6 @@ function Scorecard({ ctx }: { ctx: AdminCtx }) {
   async function remove(id: string) {
     await sb().from('scorecard_parameters').update({ active: false }).eq('id', id);
     ctx.setMsg('Parameter removed.');
-    load();
-  }
-  async function toggle(r: Rule) {
-    await sb().from('learned_rules').update({ active: !r.active }).eq('id', r.id);
     load();
   }
   const total = params.reduce((a, p) => a + p.max_score, 0);
@@ -81,19 +71,7 @@ function Scorecard({ ctx }: { ctx: AdminCtx }) {
           <div className="btns"><button className="btn s p" type="submit">Add</button></div>
         </form>
       </div>
-      <div className="card" style={{ marginTop: 16 }}>
-        <h3>Rules the AI has learned</h3>
-        <p className="mute">Each accepted dispute can add a rule. Active rules go into every future audit for this company.</p>
-        {!rules.length && <p className="mute">No rules yet.</p>}
-        {rules.map((r) => (
-          <div key={r.id} className="par">
-            <div className="h"><span>{r.rule}</span>
-              <button className="btn s" type="button" onClick={() => toggle(r)}>{r.active ? 'Turn off' : 'Turn on'}</button>
-            </div>
-            <p className="note">{r.parameter?.name ?? 'General'} · {fmtDate(r.created_at)} · {r.active ? 'Active' : 'Off'}</p>
-          </div>
-        ))}
-      </div>
+      <TeachAI companyId={ctx.companyId} onMsg={ctx.setMsg} />
     </>
   );
 }

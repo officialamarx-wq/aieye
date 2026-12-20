@@ -62,7 +62,7 @@ export function buildPrompt(transcript, params, rules) {
     'For each parameter give: a score from 0 to its max_score (halves allowed), evidence as a short quote with its [m:ss] timestamp, and one specific coaching sentence.',
     'If the parameter never came up in the call, give a low score and say what was missing.',
     'The transcript has no speaker labels; work out who is the executive and who is the customer from context.',
-    rules.length ? 'Company rules learned from past disputes. Always apply them:\n' + rules.map((r, i) => `${i + 1}. ${r}`).join('\n') : '',
+    rules.length ? 'Rules taught by the company and the AI EYE team. They may be written in Hindi, Hinglish or English: understand what each one means and always apply it. A rule tagged [Parameter name] is about that parameter. If a rule conflicts with a parameter description, the rule wins:\n' + rules.map((r, i) => `${i + 1}. ${r}`).join('\n') : '',
     'Reply with JSON only, shaped exactly like: {"summary": "2 to 3 sentences", "outcome": "short phrase, e.g. Demo booked for Friday 4 pm", "scores": [{"parameter_id": "...", "score": 0, "evidence": "...", "comment": "..."}]}',
   ].filter(Boolean).join('\n\n');
   const user = `Scorecard parameters:\n${JSON.stringify(params, null, 1)}\n\nTranscript:\n${transcript.slice(0, 20000)}`;
