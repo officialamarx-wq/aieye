@@ -13,7 +13,7 @@ export type AdminCtx = {
 };
 
 const TABS = [
-  ['', 'Calls'], ['team/', 'Team'], ['scorecard/', 'Scorecard and rules'], ['disputes/', 'Disputes'],
+  ['', 'Calls'], ['team/', 'Team'], ['scorecard/', 'Scorecard and rules'], ['disputes/', 'Disputes'], ['integrations/', 'Integrations'],
 ] as const;
 
 function Inner({ profile, tab, children }: { profile: Profile; tab: string; children: (c: AdminCtx) => React.ReactNode }) {

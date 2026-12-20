@@ -1,4 +1,4 @@
-# Transcribes and scores uploaded calls. Runs every 5 minutes and exits in
+# Imports calls from connected integrations, then transcribes and scores them. Runs every 5 minutes and exits in
 # seconds when nothing is waiting. Uses Groq when the GROQ_API_KEY secret is
 # set; otherwise free open-source models run on this machine (slower).
 # Logs show only call ids, never call content.
@@ -33,6 +33,9 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
         working-directory: worker
+      - name: Import calls from integrations
+        continue-on-error: true
+        run: node worker/sync.mjs
       - id: check
         run: node worker/run.mjs check
 
