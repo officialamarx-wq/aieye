@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "dependencies": {
-    "@supabase/supabase-js": "^2.120.1"
+    "@supabase/supabase-js": "^2.120.1",
+    "undici": "^7.16.0"
   }
 }

@@ -7,6 +7,11 @@ import { writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Agent } from 'undici';
+
+// A local model on a 2-core runner can take more than 5 minutes before it answers;
+// Node's built-in fetch gives up after 5 minutes without response headers ("fetch failed").
+const slow = new Agent({ headersTimeout: 0, bodyTimeout: 0, connectTimeout: 60_000 });
 
 const run = promisify(execFile);
 const here = dirname(fileURLToPath(import.meta.url));
@@ -79,6 +84,7 @@ export async function scoreCall(transcript, params, rules) {
     headers: { 'Content-Type': 'application/json', ...(groq ? { Authorization: `Bearer ${process.env.GROQ_API_KEY}` } : {}) },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(30 * 60_000),
+    dispatcher: slow,
   });
   if (!res.ok) throw new Error(`Scoring failed (${res.status}): ${(await res.text()).slice(0, 200)}`);
   const j = await res.json();
