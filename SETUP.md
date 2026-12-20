@@ -38,6 +38,6 @@ Netlify > Project > Domain management > Add a domain, then follow the DNS record
 
 ## Free-tier limits to watch
 - Supabase free: 500 MB database, 1 GB recordings, project pauses after 7 days with no activity.
-- Groq free: rate limited (roughly a few hours of audio per day); files up to 25 MB.
+- Groq free: transcription up to 2 hours of audio a day (100 files), scoring up to 100 calls a day; files up to 25 MB. Very long calls are scored on their first ~20,000 characters of transcript.
 - Netlify free: 300 credits a month. If they run out, the site pauses until next month, so watch the usage emails.
 - Each call is processed as two short requests (transcribe, then score) to fit Netlify's short function time limit.

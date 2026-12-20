@@ -11,7 +11,7 @@ Access is enforced inside the database with row level security (`supabase/migrat
 
 ## How a call is scored
 1. Admin uploads audio. It goes straight from the browser to Supabase Storage.
-2. `/api/calls/[id]/process` sends it to Groq Whisper (translated to English by default), then asks a Groq model to score it on the company scorecard, including every active rule learned from accepted disputes.
+2. `/api/calls/[id]/process` sends it to Groq Whisper (translated to English by default), then asks a Groq model (openai/gpt-oss-120b, free tier) to score it on the company scorecard, including every active rule learned from accepted disputes.
 3. Scores, proof quotes and coaching are saved; the executive sees them right away.
 
 ## Setup

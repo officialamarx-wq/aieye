@@ -45,13 +45,17 @@ export async function scoreCall(transcript: string, params: Param[], rules: stri
     rules.length ? 'Company rules learned from past disputes. Always apply them:\n' + rules.map((r, i) => `${i + 1}. ${r}`).join('\n') : '',
     'Reply with JSON only, shaped exactly like: {"summary": "2 to 3 sentences", "outcome": "short phrase, e.g. Demo booked for Friday 4 pm", "scores": [{"parameter_id": "...", "score": 0, "evidence": "...", "comment": "..."}]}',
   ].filter(Boolean).join('\n\n');
-  const user = `Scorecard parameters:\n${JSON.stringify(params, null, 1)}\n\nTranscript:\n${transcript.slice(0, 60000)}`;
+  const user = `Scorecard parameters:\n${JSON.stringify(params, null, 1)}\n\nTranscript:\n${transcript.slice(0, 20000)}`;
+  // Free Groq plan (Dec 2026): gpt-oss-120b is free; llama-3.3-70b no longer is.
+  const model = process.env.GROQ_SCORING_MODEL || 'openai/gpt-oss-120b';
   const res = await fetch(`${GROQ}/chat/completions`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${key()}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: process.env.GROQ_SCORING_MODEL || 'llama-3.3-70b-versatile',
+      model,
       temperature: 0.1,
+      // gpt-oss is a reasoning model; low effort keeps it inside the free 8K tokens/minute.
+      ...(model.startsWith('openai/gpt-oss') ? { reasoning_effort: 'low' } : {}),
       response_format: { type: 'json_object' },
       messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
     }),
