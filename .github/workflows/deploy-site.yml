@@ -29,7 +29,7 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
           # Public values, set under Settings > Secrets and variables > Actions > Variables.
           NEXT_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           # Served at /<repo> until a custom domain is set (then set CUSTOM_DOMAIN).
           NEXT_PUBLIC_BASE_PATH: ${{ vars.CUSTOM_DOMAIN == '' && format('/{0}', github.event.repository.name) || '' }}
         run: |
