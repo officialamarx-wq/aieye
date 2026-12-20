@@ -1,11 +1,13 @@
+'use client';
+import Link from 'next/link';
 import { Header } from '@/components/Header';
-import { getProfile } from '@/lib/auth';
+import { useProfile } from '@/lib/useProfile';
 
-export default async function Home() {
-  const profile = await getProfile().catch(() => null);
+export default function Home() {
+  const { profile, email } = useProfile();
   return (
     <>
-      <Header profile={profile} />
+      <Header profile={profile} signedIn={!!email} />
       <main>
         <section className="hero band">
           <div className="wrap">
@@ -15,7 +17,7 @@ export default async function Home() {
               and shows every executive exactly what to fix.
             </p>
             <div className="btns">
-              <a className="btn p" href={profile ? '/app' : '/login'}>{profile ? 'Open my panel' : 'Sign in with Google'}</a>
+              <Link className="btn p" href={profile ? '/app/' : '/login/'}>{profile ? 'Open my panel' : 'Sign in with Google'}</Link>
             </div>
           </div>
         </section>

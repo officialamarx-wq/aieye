@@ -1,18 +1,17 @@
+'use client';
 import { Header } from '@/components/Header';
-import { supabaseServer } from '@/lib/supabase/server';
+import { useProfile } from '@/lib/useProfile';
 
-export default async function Pending() {
-  const sb = await supabaseServer();
-  const { data: { user } } = await sb.auth.getUser();
+export default function Pending() {
+  const { email } = useProfile();
   return (
     <>
-      <Header />
+      <Header signedIn={!!email} />
       <main className="band">
         <div className="wrap" style={{ maxWidth: 560 }}>
           <div className="card">
             <h2>You are signed in, but not invited yet</h2>
-            <p>Signed in as <b>{user?.email}</b>. Ask your company admin to invite this exact email address, then sign in again.</p>
-            <form action="/auth/signout" method="post"><button className="btn" type="submit">Sign out</button></form>
+            <p>Signed in as <b>{email}</b>. Ask your company admin to invite this exact email address, then sign in again.</p>
           </div>
         </div>
       </main>

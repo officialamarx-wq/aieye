@@ -1,13 +1,12 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { supabaseBrowser } from '@/lib/supabase/client';
-import { processCall } from '@/lib/process-client';
+import { sb } from '@/lib/sb';
 
-const MAX_MB = 25; // Groq free tier file limit
+const MAX_MB = 25;
 
-export function Upload({ companyId, executives }: { companyId: string; executives: { id: string; label: string }[] }) {
-  const router = useRouter();
+// Uploads go straight from the browser to the private recordings bucket.
+// The GitHub Actions worker then picks the call up, transcribes and scores it.
+export function Upload({ companyId, executives, onDone }: { companyId: string; executives: { id: string; label: string }[]; onDone: () => void }) {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
 
@@ -19,10 +18,9 @@ export function Upload({ companyId, executives }: { companyId: string; executive
     if (!file || !file.size) return setMsg('Choose an audio file.');
     if (file.size > MAX_MB * 1024 * 1024) return setMsg(`File is over ${MAX_MB} MB. Compress it to MP3 first.`);
     setBusy(true);
-    const sb = supabaseBrowser();
     try {
       setMsg('Creating call...');
-      const { data: call, error } = await sb.from('calls').insert({
+      const { data: call, error } = await sb().from('calls').insert({
         company_id: companyId,
         executive_id: (fd.get('executive_id') as string) || null,
         customer_name: (fd.get('customer_name') as string)?.trim() || null,
@@ -32,20 +30,17 @@ export function Upload({ companyId, executives }: { companyId: string; executive
       setMsg('Uploading recording...');
       const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, '_').slice(-80);
       const path = `${companyId}/${call.id}/${safe}`;
-      const up = await sb.storage.from('recordings').upload(path, file, { contentType: file.type || 'audio/mpeg' });
+      const up = await sb().storage.from('recordings').upload(path, file, { contentType: file.type || 'audio/mpeg' });
       if (up.error) throw new Error(up.error.message);
-      const { error: e2 } = await sb.from('calls').update({ recording_path: path }).eq('id', call.id);
+      const { error: e2 } = await sb().from('calls').update({ recording_path: path, status: 'uploaded' }).eq('id', call.id);
       if (e2) throw new Error(e2.message);
-      setMsg('Uploaded. Transcribing and scoring, this takes about a minute...');
       form.reset();
-      router.refresh();
-      const err = await processCall(call.id);
-      setMsg(err ? `Scoring failed: ${err}` : 'Done. The call is scored.');
+      setMsg('Uploaded. The AI picks it up automatically; the score usually appears within 5 to 10 minutes.');
     } catch (err) {
       setMsg(`Upload failed: ${(err as Error).message}`);
     } finally {
       setBusy(false);
-      router.refresh();
+      onDone();
     }
   }
 

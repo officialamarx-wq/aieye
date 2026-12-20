@@ -1,27 +1,34 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Logo } from './Logo';
-import type { Profile } from '@/lib/auth';
+import { sb } from '@/lib/sb';
+import type { Profile } from '@/lib/useProfile';
 
 const ROLE_LABEL = { founder: 'Founder', admin: 'Company admin', executive: 'Executive' } as const;
 
-export function Header({ profile }: { profile?: Profile | null }) {
+export function Header({ profile, signedIn }: { profile?: Profile | null; signedIn?: boolean }) {
+  const router = useRouter();
+  async function signOut() {
+    await sb().auth.signOut();
+    router.replace('/');
+  }
   return (
     <header className="top">
       <div className="wrap">
         <Logo />
         <nav>
-          {profile ? (
+          {profile && (
             <>
-              {profile.role === 'founder' && <a href="/founder">Founder panel</a>}
-              {profile.role === 'admin' && <a href="/admin">Admin panel</a>}
-              {profile.role === 'executive' && <a href="/me">My calls</a>}
+              {profile.role === 'founder' && <Link href="/founder/">Founder panel</Link>}
+              {profile.role === 'admin' && <Link href="/admin/">Admin panel</Link>}
+              {profile.role === 'executive' && <Link href="/me/">My calls</Link>}
               <span className="chip">{profile.full_name || profile.email} · {ROLE_LABEL[profile.role]}</span>
-              <form action="/auth/signout" method="post">
-                <button className="btn s" type="submit">Sign out</button>
-              </form>
             </>
-          ) : (
-            <a className="btn s" href="/login">Sign in</a>
           )}
+          {profile || signedIn
+            ? <button className="btn s" type="button" onClick={signOut}>Sign out</button>
+            : <Link className="btn s" href="/login/">Sign in</Link>}
         </nav>
       </div>
     </header>

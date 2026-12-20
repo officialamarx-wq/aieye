@@ -1,8 +1,20 @@
+'use client';
+import { useState } from 'react';
 import { Header } from '@/components/Header';
-import { GoogleButton } from './GoogleButton';
+import { sb, BASE } from '@/lib/sb';
 
-export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default function Login() {
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  async function go() {
+    setBusy(true);
+    setErr('');
+    const { error } = await sb().auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}${BASE}/app/` },
+    });
+    if (error) { setErr(error.message); setBusy(false); }
+  }
   return (
     <>
       <Header />
@@ -11,8 +23,10 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           <div className="card">
             <h2>Sign in</h2>
             <p className="mute">Use the Google account your company admin invited. You will only see what your role allows.</p>
-            {error && <p className="err">Sign-in failed. Please try again.</p>}
-            <GoogleButton />
+            <div className="btns">
+              <button className="btn p" onClick={go} disabled={busy}>{busy ? 'Opening Google...' : 'Continue with Google'}</button>
+            </div>
+            {err && <p className="err">{err}</p>}
           </div>
         </div>
       </main>

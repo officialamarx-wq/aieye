@@ -1,22 +1,20 @@
 # AI EYE
 
-AI audits for sales calls. Next.js app on Netlify (free plan, commercial use allowed; also runs on Vercel, Hostinger or AWS), Supabase for Google login, database and recording storage, Groq for transcription (Whisper) and scoring.
+AI audits for sales calls. Runs on **GitHub + Supabase** only, all on free plans:
+
+- **GitHub Pages** serves the website (a static Next.js export).
+- **Supabase** handles Google login, the database and the private recordings bucket.
+- **GitHub Actions** (`.github/workflows/score-calls.yml`) transcribes and scores uploaded calls every 5 minutes. It uses Groq if the `GROQ_API_KEY` secret is set (fast, best quality); otherwise free open-source models (faster-whisper + Qwen 2.5 7B) run inside the Actions machine.
 
 ## Panels and access
 - **Founder**: every company, every call, every dispute. Added only by SQL (`supabase/seed-founder.sql`).
 - **Company admin**: own company only. Uploads calls, invites executives, edits the scorecard, resolves disputes.
 - **Executive**: own calls only. Listens, reads coaching, disputes a score.
 
-Access is enforced inside the database with row level security (`supabase/migrations/0001_init.sql`), not just in the UI. Recordings sit in a private bucket and play through short-lived signed links.
-
-## How a call is scored
-1. Admin uploads audio. It goes straight from the browser to Supabase Storage.
-2. `/api/calls/[id]/process` sends it to Groq Whisper (translated to English by default), then asks a Groq model (openai/gpt-oss-120b, free tier) to score it on the company scorecard, including every active rule learned from accepted disputes.
-3. Scores, proof quotes and coaching are saved; the executive sees them right away.
-
-## Setup
-See [SETUP.md](SETUP.md).
+Access is enforced inside the database with row level security (`supabase/migrations/`), so the public website code holds no secrets. Recordings play through short-lived signed links.
 
 ## Tests
-- `tests/rls-test.sh`: 54 access-control checks against a plain Postgres with Supabase stubs.
-- `tests/e2e.mjs`: 42 browser checks against a local Supabase stack, with `tests/mock-groq.mjs` standing in for Groq.
+- `tests/rls-test.sh`: 54 access-control checks.
+- `tests/e2e.mjs`: 45 browser checks against a local Supabase stack, with `tests/mock-groq.mjs` standing in for Groq.
+
+Setup: see [SETUP.md](SETUP.md).

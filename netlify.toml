@@ -1,6 +1,0 @@
-# Netlify detects Next.js and uses its official adapter automatically.
-[build]
-  command = "npm run build"
-  publish = ".next"
-  # Skip rebuilding the site when a push only touches the call-audit tool or workflows.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ':(exclude)call-audit' ':(exclude).github'"

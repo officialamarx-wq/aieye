@@ -1,141 +1,145 @@
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 const require = createRequire('/home/user/ai-eye/package.json');
-const { createServerClient } = require('@supabase/ssr');
 const { createClient } = require('@supabase/supabase-js');
 const { chromium } = createRequire('/opt/node22/lib/node_modules/')('playwright');
 
-const URL_ = 'http://127.0.0.1:54321', BASE = 'http://127.0.0.1:3000';
+const URL_ = 'http://127.0.0.1:54321', BASE = 'http://127.0.0.1:3000/aieye';
 const ANON = process.env.ANON, SERVICE = process.env.SERVICE;
 const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 let pass = 0, fail = 0;
-const ok = (name, cond, extra = '') => { if (cond) pass++; else { fail++; console.log('FAIL:', name, extra); } };
+const ok = (name, cond, extra = '') => { if (cond) pass++; else { fail++; console.log('FAIL:', name, String(extra).slice(0, 400)); } };
+const worker = () => execFileSync('node', ['/home/user/ai-eye/worker/run.mjs'], { env: { ...process.env, SUPABASE_URL: URL_, SUPABASE_SERVICE_ROLE_KEY: SERVICE, GROQ_API_KEY: 'test', GROQ_BASE_URL: 'http://127.0.0.1:4010' }, encoding: 'utf8' });
 
-async function user(email) {
-  await admin.auth.admin.createUser({ email, password: 'Passw0rd!x', email_confirm: true }).catch(() => {});
-}
-async function cookiesFor(email) {
-  const jar = [];
-  const sb = createServerClient(URL_, ANON, { cookies: { getAll: () => jar, setAll: (l) => { for (const c of l) { const i = jar.findIndex((x) => x.name === c.name); if (i >= 0) jar.splice(i, 1); jar.push({ name: c.name, value: c.value }); } } } });
-  const { error } = await sb.auth.signInWithPassword({ email, password: 'Passw0rd!x' });
+async function user(email) { await admin.auth.admin.createUser({ email, password: 'Passw0rd!x', email_confirm: true }).catch(() => {}); }
+async function sessionFor(email) {
+  const c = createClient(URL_, ANON, { auth: { persistSession: false } });
+  const { data, error } = await c.auth.signInWithPassword({ email, password: 'Passw0rd!x' });
   if (error) throw error;
-  return jar.map((c) => ({ name: c.name, value: c.value, url: BASE }));
+  return data.session;
 }
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
 async function as(email) {
   const ctx = await browser.newContext();
-  await ctx.addCookies(await cookiesFor(email));
+  const s = await sessionFor(email);
+  await ctx.addInitScript(([k, v]) => { if (!localStorage.getItem(k)) localStorage.setItem(k, v); }, ['sb-127-auth-token', JSON.stringify(s)]);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => console.log('PAGEERROR', email, e.message));
   return page;
 }
 const text = (p) => p.locator('body').innerText();
+const settle = async (p, url) => { if (url) await p.goto(BASE + url); await p.waitForLoadState('networkidle'); await p.waitForTimeout(400); };
+const at = (p, path) => new URL(p.url()).pathname === '/aieye' + path;
 
 for (const e of ['f@test.com', 'a1@test.com', 'e1@test.com', 'e2@test.com', 'a2@test.com', 'x@test.com']) await user(e);
 await admin.from('invites').insert({ email: 'f@test.com', role: 'founder' });
 
-// Anonymous visitor
 { const ctx = await browser.newContext(); const p = await ctx.newPage();
-  await p.goto(BASE + '/founder'); ok('anon redirected to login', p.url().endsWith('/login'));
-  await p.goto(BASE + '/'); ok('home loads', (await text(p)).includes('See every sales call')); }
+  await settle(p, '/founder/'); ok('anon redirected to login', at(p, '/login/'), p.url());
+  await settle(p, '/'); ok('home loads', (await text(p)).includes('See every sales call')); }
 
-// Uninvited
-{ const p = await as('x@test.com'); await p.goto(BASE + '/app'); ok('uninvited -> pending', p.url().endsWith('/pending'));
-  await p.goto(BASE + '/founder'); ok('uninvited cannot open founder', p.url().endsWith('/pending')); }
+{ const p = await as('x@test.com'); await settle(p, '/app/'); ok('uninvited -> pending', at(p, '/pending/'), p.url());
+  await settle(p, '/founder/'); ok('uninvited cannot open founder', at(p, '/pending/'), p.url()); }
 
-// Founder creates two companies
 const F = await as('f@test.com');
-await F.goto(BASE + '/app'); ok('founder -> founder panel', F.url().endsWith('/founder'));
+await settle(F, '/app/'); ok('founder -> founder panel', at(F, '/founder/'), F.url());
 for (const [n, a] of [['Mehta Industries', 'a1@test.com'], ['Zenith Realty', 'a2@test.com']]) {
   await F.fill('#name', n); await F.fill('#admin_name', 'Admin ' + n); await F.fill('#admin_email', a);
   await F.click('text=Create company'); await F.waitForSelector(`text=${n} created`, { timeout: 15000 }).catch(() => {});
   ok('company created ' + n, (await text(F)).includes(`${n} created`));
 }
+await F.fill('#name', 'Dup Co'); await F.fill('#admin_email', 'a1@test.com'); await F.click('text=Create company');
+await F.waitForSelector('text=already invited', { timeout: 10000 }).catch(() => {});
+ok('duplicate admin email blocked', (await text(F)).includes('already invited'));
 
-// Admin 1 invites executives
 const A1 = await as('a1@test.com');
-await A1.goto(BASE + '/app'); ok('admin -> admin panel', A1.url().endsWith('/admin'));
-ok('admin sees own company name', (await text(A1)).includes('Mehta Industries'));
-await A1.goto(BASE + '/admin/team');
+await settle(A1, '/app/'); ok('admin -> admin panel', at(A1, '/admin/'), A1.url());
+await A1.waitForSelector('text=Mehta Industries'); ok('admin sees own company name', true);
+await settle(A1, '/admin/team/');
 for (const [e, n] of [['e1@test.com', 'Amar Singh'], ['e2@test.com', 'Priya']]) {
-  await A1.fill('#email', e); await A1.fill('#full_name', n); await A1.click('text=Send invite'); await A1.waitForSelector(`text=Invited ${e}`, { timeout: 15000 }).catch(() => {});
+  await A1.fill('#email', e); await A1.fill('#full_name', n); await A1.click('text=Send invite');
+  await A1.waitForSelector(`text=Invited ${e}`, { timeout: 15000 }).catch(() => {});
   ok('invited ' + e, (await text(A1)).includes(`Invited ${e}`));
 }
-const E1 = await as('e1@test.com'); await E1.goto(BASE + '/app'); ok('exec -> my calls', E1.url().endsWith('/me'));
-const E2 = await as('e2@test.com'); await E2.goto(BASE + '/app');
+const E1 = await as('e1@test.com'); await settle(E1, '/app/'); ok('exec -> my calls', at(E1, '/me/'), E1.url());
+const E2 = await as('e2@test.com'); await settle(E2, '/app/');
 
-// Admin uploads a call for Amar
-await A1.goto(BASE + '/admin');
+await settle(A1, '/admin/');
+await A1.waitForSelector('#executive_id option:has-text("Amar Singh")', { state: 'attached' });
 await A1.selectOption('#executive_id', { label: 'Amar Singh' });
 await A1.fill('#customer_name', 'Ravi Traders');
 await A1.setInputFiles('#file', '/home/user/tools/e2e/call.mp3');
 await A1.click('text=Upload and score');
-await A1.waitForSelector('text=Done. The call is scored.', { timeout: 60000 }).catch(() => {});
-ok('upload scored', (await text(A1)).includes('Done. The call is scored.'), (await text(A1)).slice(0, 600));
-await A1.reload();
-ok('call in admin list', (await text(A1)).includes('Ravi Traders'));
+await A1.waitForSelector('text=Uploaded. The AI picks it up', { timeout: 30000 }).catch(() => {});
+ok('upload queued', (await text(A1)).includes('Uploaded. The AI picks it up'), await text(A1));
+ok('shows in queue', (await text(A1)).includes('In queue'));
+const out = worker();
+ok('worker scored', /scored in/.test(out), out);
+ok('worker log has no call content', !/Ravi|Amar|Hello/.test(out), out);
+await A1.waitForSelector('text=Scored', { timeout: 20000 }).catch(() => {});
+ok('admin list auto-updates to Scored', (await text(A1)).includes('Scored'));
 const { data: calls } = await admin.from('calls').select('id, overall_score, status, duration_seconds');
 const callId = calls[0]?.id;
 ok('call stored scored', calls[0]?.status === 'done' && calls[0]?.overall_score > 0, JSON.stringify(calls));
 ok('duration saved', calls[0]?.duration_seconds === 125);
 
-// Exec views
-await E1.goto(BASE + '/me'); ok('e1 sees own call', (await text(E1)).includes('Ravi Traders'));
-await E2.goto(BASE + '/me'); ok('e2 does not see it', !(await text(E2)).includes('Ravi Traders'));
-const r404 = await E2.goto(BASE + '/calls/' + callId); ok('e2 gets 404 on e1 call', r404.status() === 404);
-await E1.goto(BASE + '/calls/' + callId);
+await settle(E1, '/me/'); ok('e1 sees own call', (await text(E1)).includes('Ravi Traders'));
+await settle(E2, '/me/'); ok('e2 does not see it', !(await text(E2)).includes('Ravi Traders'));
+await settle(E2, '/call/?id=' + callId); ok('e2 gets not found', (await text(E2)).includes('Call not found'));
+await settle(E1, '/call/?id=' + callId);
+await E1.waitForSelector('text=Hello, this is Amar', { timeout: 10000 }).catch(() => {});
 const t1 = await text(E1);
 ok('detail shows transcript', t1.includes('Hello, this is Amar'));
 ok('detail shows outcome', t1.includes('Demo booked for Friday 4 pm'));
-ok('audio player present', await E1.locator('audio').count() === 1);
-const audioSrc = await E1.locator('audio').getAttribute('src');
-ok('signed audio url works for e1', (await fetch(audioSrc)).status === 200);
-await E1.goto(BASE + '/admin'); ok('exec bounced from admin', E1.url().endsWith('/me'));
-await E1.goto(BASE + '/founder'); ok('exec bounced from founder', E1.url().endsWith('/me'));
-const apiRes = await E1.request.post(BASE + `/api/calls/${callId}/process`); ok('exec cannot run scoring', apiRes.status() === 403);
+await E1.waitForSelector('audio', { timeout: 10000 }).catch(() => {});
+const src = await E1.locator('audio').getAttribute('src').catch(() => null);
+ok('signed audio url works for e1', src && (await fetch(src)).status === 200);
+ok('exec has no rescore button', !t1.includes('Score again'));
+await settle(E1, '/admin/'); ok('exec bounced from admin', at(E1, '/me/'), E1.url());
+await settle(E1, '/founder/'); ok('exec bounced from founder', at(E1, '/me/'), E1.url());
 
-// Other company admin
-const A2 = await as('a2@test.com'); await A2.goto(BASE + '/admin');
+const A2 = await as('a2@test.com'); await settle(A2, '/admin/');
 ok('a2 sees own company', (await text(A2)).includes('Zenith Realty'));
 ok('a2 does not see co1 call', !(await text(A2)).includes('Ravi Traders'));
-ok('a2 404 on co1 call', (await A2.goto(BASE + '/calls/' + callId)).status() === 404);
+await settle(A2, '/call/?id=' + callId); ok('a2 not found on co1 call', (await text(A2)).includes('Call not found'));
 const { data: co1 } = await admin.from('companies').select('id').eq('name', 'Mehta Industries').single();
-await A2.goto(BASE + '/admin?company=' + co1.id); ok('a2 cannot use ?company to peek', (await text(A2)).includes('Zenith Realty') && !(await text(A2)).includes('Ravi Traders'));
-ok('a2 api blocked on co1 call', (await A2.request.post(BASE + `/api/calls/${callId}/process`)).status() === 404);
+await settle(A2, '/admin/?company=' + co1.id); ok('a2 cannot use ?company to peek', (await text(A2)).includes('Zenith Realty') && !(await text(A2)).includes('Ravi Traders'));
 
-// Dispute flow
-await E1.goto(BASE + '/calls/' + callId);
+await settle(E1, '/call/?id=' + callId);
 await E1.locator('summary', { hasText: 'Dispute this score' }).first().click();
 await E1.locator('textarea[name=reason]').first().fill('I introduced myself in the first 5 seconds.');
-await E1.locator('text=Send to admin').first().click(); await E1.waitForLoadState('networkidle');
+await E1.locator('text=Send to admin').first().click();
+await E1.waitForSelector('text=Dispute sent to your admin.', { timeout: 10000 }).catch(() => {});
 ok('dispute sent', (await text(E1)).includes('Dispute sent to your admin.'));
-await A1.goto(BASE + '/admin/disputes');
+await settle(A1, '/admin/disputes/');
 ok('admin sees dispute', (await text(A1)).includes('I introduced myself in the first 5 seconds.'));
 await A1.fill('input[name=new_score]', '9');
 await A1.fill('input[name=rule]', 'An introduction in the first 10 seconds counts as a full opening.');
-await A1.click('button[value=accept]'); await A1.waitForLoadState('networkidle');
+await A1.click('button:has-text("Accept")');
+await A1.waitForSelector('text=Dispute accepted.', { timeout: 10000 }).catch(() => {});
 ok('dispute accepted', (await text(A1)).includes('Dispute accepted.'));
-await E1.goto(BASE + '/calls/' + callId);
+await settle(E1, '/call/?id=' + callId);
 ok('exec sees new score', (await text(E1)).includes('9/10') && (await text(E1)).includes('AI gave 4'));
-await A1.goto(BASE + '/admin/scorecard');
+await settle(A1, '/admin/scorecard/');
 ok('rule listed', (await text(A1)).includes('An introduction in the first 10 seconds'));
-// Rescore uses the rule
-await A1.goto(BASE + '/calls/' + callId);
-await A1.click('text=Score again'); await A1.waitForSelector('text=Done.', { timeout: 60000 });
+await settle(A1, '/call/?id=' + callId);
+await A1.click('text=Score again'); await A1.waitForSelector('text=Queued.', { timeout: 10000 }).catch(() => {});
+ok('rescore queued', (await text(A1)).includes('Queued.'));
+worker();
 const last = await (await fetch('http://127.0.0.1:4010/last')).json();
 ok('learned rule injected into AI prompt', last.system.includes('An introduction in the first 10 seconds counts as a full opening.'));
 ok('prompt forbids Hindi', last.system.includes('Never use Hindi'));
 
-// Founder sees everything
-await F.goto(BASE + '/founder');
+await settle(F, '/founder/');
 const ft = await text(F);
 ok('founder sees both companies', ft.includes('Mehta Industries') && ft.includes('Zenith Realty'));
 ok('founder sees call', ft.includes('Ravi Traders'));
-await F.goto(BASE + '/admin?company=' + co1.id); ok('founder opens company as admin', (await text(F)).includes('Ravi Traders'));
+await settle(F, '/admin/?company=' + co1.id); ok('founder opens company as admin', (await text(F)).includes('Ravi Traders'));
 
-// Deactivate
-await A1.goto(BASE + '/admin/team');
-await A1.locator('tr', { hasText: 'Priya' }).locator('text=Deactivate').click(); await A1.waitForLoadState('networkidle');
-await E2.goto(BASE + '/app'); ok('deactivated exec loses access', E2.url().endsWith('/pending'));
+await settle(A1, '/admin/team/');
+await A1.locator('tr', { hasText: 'Priya' }).locator('text=Deactivate').click();
+await A1.waitForSelector('text=Deactivated.', { timeout: 10000 }).catch(() => {});
+await settle(E2, '/app/'); ok('deactivated exec loses access', at(E2, '/pending/'), E2.url());
 
 await browser.close();
 console.log(`PASSED ${pass} FAILED ${fail}`);

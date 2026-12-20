@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 export function Msg({ msg }: { msg?: string }) {
   if (!msg) return null;
   return <p className="card" role="status" style={{ borderColor: 'var(--acc)', marginBottom: 16 }}>{msg}</p>;
@@ -13,7 +15,7 @@ export function Ring({ value }: { value: number | null }) {
 }
 
 const STATUS: Record<string, [string, string]> = {
-  uploaded: ['Queued', 'warn'], transcribing: ['Transcribing', 'warn'], scoring: ['Scoring', 'warn'],
+  uploaded: ['In queue', 'warn'], transcribing: ['Transcribing', 'warn'], scoring: ['Scoring', 'warn'],
   done: ['Scored', 'ok'], failed: ['Failed', 'bad'],
   open: ['Open', 'warn'], accepted: ['Accepted', 'ok'], rejected: ['Rejected', 'bad'],
 };
@@ -60,7 +62,7 @@ export function CallsTable({ calls, showExec = true, showCompany = false }: { ca
         <tbody>
           {calls.map((c) => (
             <tr key={c.id}>
-              <td><a href={`/calls/${c.id}`}>{fmtDate(c.created_at)}</a></td>
+              <td><Link href={`/call/?id=${c.id}`}>{fmtDate(c.created_at)}</Link></td>
               {showCompany && <td>{c.company?.name}</td>}
               {showExec && <td>{c.executive?.full_name || c.executive?.email || <span className="mute">Unassigned</span>}</td>}
               <td>{c.customer_name || '–'}</td>
@@ -77,3 +79,10 @@ export function CallsTable({ calls, showExec = true, showCompany = false }: { ca
 
 export const CALL_SELECT =
   'id, customer_name, status, overall_score, duration_seconds, created_at, outcome, executive:profiles!calls_executive_id_fkey(full_name, email), company:companies(name)';
+
+export const isBusy = (s: string) => ['uploaded', 'transcribing', 'scoring'].includes(s);
+
+export function avgScore(rows: { overall_score: number | null }[]) {
+  const s = rows.filter((c) => c.overall_score != null);
+  return s.length ? Math.round(s.reduce((a, c) => a + Number(c.overall_score), 0) / s.length) : null;
+}

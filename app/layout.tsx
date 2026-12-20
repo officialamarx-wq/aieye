@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'AI EYE: AI audits for every sales call',
-  description: 'AI EYE scores 100% of your sales calls on your own scorecard, with proof from the call.',
+  description: 'AI EYE scores your sales calls on your own scorecard, with proof from the call.',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
