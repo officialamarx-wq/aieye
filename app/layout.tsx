@@ -19,6 +19,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="wrap">
             <span>© {new Date().getFullYear()} AI EYE</span>
             <span>Sales call audits in English</span>
+            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/privacy/`}>Privacy Policy</a>
           </div>
         </footer>
       </body>
