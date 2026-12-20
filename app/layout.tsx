@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'AI EYE: AI audits for every sales call',
@@ -17,9 +18,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <footer className="band">
           <div className="wrap">
-            <span>© {new Date().getFullYear()} AI EYE</span>
-            <span>Sales call audits in English</span>
-            <a href={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/privacy/`}>Privacy Policy</a>
+            <span>© {new Date().getFullYear()} AI EYE. Every sales call, seen.</span>
+            <span><Link href="/pricing/">Pricing</Link> · <Link href="/setup/">LeadSquared setup</Link> · <Link href="/book/">Free audit</Link> · <Link href="/login/">Log in</Link> · <Link href="/privacy/">Privacy Policy</Link></span>
           </div>
         </footer>
       </body>

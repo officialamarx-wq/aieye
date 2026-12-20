@@ -5,7 +5,7 @@ import { Logo } from './Logo';
 import { sb } from '@/lib/sb';
 import type { Profile } from '@/lib/useProfile';
 
-const ROLE_LABEL = { founder: 'Founder', admin: 'Company admin', executive: 'Executive' } as const;
+const ROLE_LABEL = { founder: 'AI EYE team', admin: 'Company admin', executive: 'Executive' } as const;
 
 export function Header({ profile, signedIn }: { profile?: Profile | null; signedIn?: boolean }) {
   const router = useRouter();
@@ -18,9 +18,12 @@ export function Header({ profile, signedIn }: { profile?: Profile | null; signed
       <div className="wrap">
         <Logo />
         <nav>
+          <Link href="/pricing/">Pricing</Link>
+          <Link href="/setup/">LeadSquared setup</Link>
+          <Link href="/book/">Free audit</Link>
           {profile && (
             <>
-              {profile.role === 'founder' && <Link href="/founder/">Founder panel</Link>}
+              {profile.role === 'founder' && <Link href="/founder/">AI EYE team panel</Link>}
               {profile.role === 'admin' && <Link href="/admin/">Admin panel</Link>}
               {profile.role === 'executive' && <Link href="/me/">My calls</Link>}
               <span className="chip">{profile.full_name || profile.email} · {ROLE_LABEL[profile.role]}</span>
@@ -28,7 +31,7 @@ export function Header({ profile, signedIn }: { profile?: Profile | null; signed
           )}
           {profile || signedIn
             ? <button className="btn s" type="button" onClick={signOut}>Sign out</button>
-            : <Link className="btn s" href="/login/">Sign in</Link>}
+            : <Link className="btn s p" href="/login/">Log in</Link>}
         </nav>
       </div>
     </header>

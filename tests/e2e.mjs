@@ -36,13 +36,32 @@ await admin.from('invites').insert({ email: 'f@test.com', role: 'founder' });
 
 { const ctx = await browser.newContext(); const p = await ctx.newPage();
   await settle(p, '/founder/'); ok('anon redirected to login', at(p, '/login/'), p.url());
-  await settle(p, '/'); ok('home loads', (await text(p)).includes('See every sales call')); }
+  await settle(p, '/'); ok('home loads', (await text(p)).includes('See every sales call'));
+  ok('home has pricing link', await p.locator('header a[href$="/pricing/"]').count() > 0);
+  await p.click('header >> text=Log in'); await settle(p);
+  ok('login button opens login', at(p, '/login/'), p.url());
+  const lt = await text(p);
+  ok('login has 3 role choices', ['AI EYE team login', 'Company admin login', 'Executive login'].every((t) => lt.includes(t)), lt);
+  await settle(p, '/pricing/'); const pt = await text(p);
+  ok('pricing shows plans', pt.includes('Starter') && pt.includes('Team') && pt.includes('Enterprise'), pt);
+  await settle(p, '/setup/'); ok('setup guide loads', (await text(p)).includes('LeadSquared'));
+  await settle(p, '/book/?plan=Team');
+  await p.fill('#company', 'Lead Co'); await p.fill('#name', 'Lead Person'); await p.fill('#phone', '9999999999');
+  await p.click('button[type=submit]'); await p.waitForSelector('text=Thank you', { timeout: 10000 }).catch(() => {});
+  ok('booking saved', (await text(p)).includes('Thank you'), await text(p));
+  const anon = createClient(URL_, ANON, { auth: { persistSession: false } });
+  const { data: leaked } = await anon.from('leads').select('*');
+  ok('anon cannot read bookings', !leaked || leaked.length === 0, JSON.stringify(leaked)); }
 
 { const p = await as('x@test.com'); await settle(p, '/app/'); ok('uninvited -> pending', at(p, '/pending/'), p.url());
   await settle(p, '/founder/'); ok('uninvited cannot open founder', at(p, '/pending/'), p.url()); }
 
 const F = await as('f@test.com');
 await settle(F, '/app/'); ok('founder -> founder panel', at(F, '/founder/'), F.url());
+await F.waitForSelector('text=Lead Co', { timeout: 10000 }).catch(() => {});
+ok('founder sees website booking', (await text(F)).includes('Lead Co') && (await text(F)).includes('Team'));
+await F.click('text=Mark contacted'); await F.waitForSelector('text=Contacted ✓', { timeout: 10000 }).catch(() => {});
+ok('founder marks booking contacted', (await text(F)).includes('Contacted ✓'));
 for (const [n, a] of [['Mehta Industries', 'a1@test.com'], ['Zenith Realty', 'a2@test.com']]) {
   await F.fill('#name', n); await F.fill('#admin_name', 'Admin ' + n); await F.fill('#admin_email', a);
   await F.click('text=Create company'); await F.waitForSelector(`text=${n} created`, { timeout: 15000 }).catch(() => {});

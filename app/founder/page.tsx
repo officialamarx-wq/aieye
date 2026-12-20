@@ -2,11 +2,12 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { Gate } from '@/components/Gate';
-import { Msg, CallsTable, CALL_SELECT, avgScore, type CallRow } from '@/components/ui';
+import { Msg, CallsTable, CALL_SELECT, avgScore, fmtDate, type CallRow } from '@/components/ui';
 import { DisputeList, DISPUTE_SELECT, type DisputeRow } from '@/components/DisputeList';
 import { sb } from '@/lib/sb';
 
 type Company = { id: string; name: string; plan: string };
+type Lead = { id: string; company: string; name: string | null; phone: string | null; email: string | null; crm: string | null; plan: string | null; team_size: number | null; preferred_date: string | null; message: string | null; status: string; created_at: string };
 
 function Founder() {
   const [msg, setMsg] = useState('');
@@ -14,15 +15,18 @@ function Founder() {
   const [calls, setCalls] = useState<(CallRow & { company_id: string })[]>([]);
   const [disputes, setDisputes] = useState<DisputeRow[]>([]);
   const [people, setPeople] = useState<{ company_id: string | null; role: string }[]>([]);
+  const [leads, setLeads] = useState<Lead[]>([]);
   const [founders, setFounders] = useState<{ id: string; full_name: string | null; email: string }[]>([]);
   const load = useCallback(async () => {
-    const [c, k, d, p, f] = await Promise.all([
+    const [c, k, d, p, f, l] = await Promise.all([
       sb().from('companies').select('id, name, plan').order('created_at', { ascending: false }),
       sb().from('calls').select(CALL_SELECT + ', company_id').order('created_at', { ascending: false }).limit(500),
       sb().from('disputes').select(DISPUTE_SELECT).eq('status', 'open').order('created_at', { ascending: false }).limit(50),
       sb().from('profiles').select('company_id, role').eq('active', true),
       sb().from('profiles').select('id, full_name, email').eq('role', 'founder'),
+      sb().from('leads').select('*').order('created_at', { ascending: false }).limit(100),
     ]);
+    setLeads((l.data ?? []) as Lead[]);
     setCompanies((c.data ?? []) as Company[]);
     setCalls((k.data ?? []) as unknown as (CallRow & { company_id: string })[]);
     setDisputes((d.data ?? []) as unknown as DisputeRow[]);
@@ -60,7 +64,7 @@ function Founder() {
   return (
     <main className="band">
       <div className="wrap">
-        <h1 style={{ fontSize: 34 }}>Founder panel</h1>
+        <h1 style={{ fontSize: 34 }}>AI EYE team panel</h1>
         <p className="mute">Every customer company. Only founders can see this page.</p>
         <Msg msg={msg} />
         <div className="g4" style={{ margin: '16px 0' }}>
@@ -96,6 +100,22 @@ function Founder() {
               ); })}
             </tbody>
           </table></div>
+        </div>
+        <div className="card" style={{ marginTop: 16 }}>
+          <h3>Website bookings ({leads.filter((x) => x.status === 'new').length} new)</h3>
+          {!leads.length && <p className="mute">No bookings yet.</p>}
+          {!!leads.length && <div className="scroll"><table>
+            <thead><tr><th>When</th><th>Company</th><th>Contact</th><th>Plan / size</th><th>CRM</th><th>Status</th></tr></thead>
+            <tbody>{leads.map((x) => (
+              <tr key={x.id}>
+                <td>{fmtDate(x.created_at)}{x.preferred_date && <div className="note">wants {x.preferred_date}</div>}</td>
+                <td><b>{x.company}</b>{x.message && <div className="note">{x.message}</div>}</td>
+                <td>{x.name}<div className="note">{[x.phone, x.email].filter(Boolean).join(' · ')}</div></td>
+                <td>{x.plan || 'Free audit'}{x.team_size && <div className="note">{x.team_size} executives</div>}</td>
+                <td>{x.crm}</td>
+                <td><button className="btn s" type="button" onClick={async () => { await sb().from('leads').update({ status: x.status === 'new' ? 'contacted' : 'new' }).eq('id', x.id); load(); }}>{x.status === 'new' ? 'Mark contacted' : 'Contacted ✓'}</button></td>
+              </tr>))}</tbody>
+          </table></div>}
         </div>
         <div className="card" style={{ marginTop: 16 }}>
           <h3>Open disputes, all companies</h3>

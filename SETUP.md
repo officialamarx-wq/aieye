@@ -5,7 +5,7 @@ The repo must be **public**: free GitHub Pages and unlimited free Actions minute
 
 ## 1. Supabase (login, database, recordings)
 1. supabase.com > Continue with GitHub > New project > name `ai-eye`, region **Mumbai**. Save the database password somewhere safe.
-2. **SQL Editor > New query**: paste `supabase/migrations/0001_init.sql` > **Run**. Then the same for `0002_worker_queue.sql`, `0003_grants.sql`, `0004_integrations.sql` and `0005_revoke_truncate.sql`.
+2. **SQL Editor > New query**: paste `supabase/migrations/0001_init.sql` > **Run**. Then the same for `0002_worker_queue.sql`, `0003_grants.sql`, `0004_integrations.sql`, `0005_revoke_truncate.sql` and `0006_leads.sql`.
 3. New query: paste `supabase/seed-founder.sql` with your Google email > **Run**.
 4. **Project Settings > API**: note the **Project URL**, the **anon / publishable** key (public) and the **service_role / secret** key (secret).
 
