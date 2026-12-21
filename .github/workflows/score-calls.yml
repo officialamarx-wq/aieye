@@ -1,11 +1,11 @@
-# Imports calls from connected integrations, then transcribes and scores them. Runs every 5 minutes and exits in
+# Imports calls from connected integrations, then transcribes and scores them. Runs every 30 minutes and exits in
 # seconds when nothing is waiting. Uses Groq when the GROQ_API_KEY secret is
 # set; otherwise free open-source models run on this machine (slower).
 # Logs show only call ids, never call content.
 name: Score calls
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '*/30 * * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [process-calls]

@@ -76,7 +76,7 @@ function Card({ p, row, ctx, reload }: { p: Provider; row?: Row; ctx: AdminCtx; 
     if (error) return ctx.setMsg(error.message);
     form.reset();
     setOpen(false);
-    ctx.setMsg(`${p.name} saved. AI EYE checks the connection within 5 minutes; the status below will update.`);
+    ctx.setMsg(`${p.name} saved. AI EYE checks the connection within 30 minutes; the status below will update.`);
     reload();
   }
   async function toggle() {
@@ -156,7 +156,7 @@ function Integrations({ ctx }: { ctx: AdminCtx }) {
     <>
       <div className="card" style={{ marginBottom: 16 }}>
         <h3>Bring calls in automatically</h3>
-        <p className="mute">Connect once. AI EYE checks for new recorded calls every 5 minutes, imports them, and scores them on your scorecard. Calls are matched to executives by their email or name, so add your executives in Team with the same email they use in LeadSquared.</p>
+        <p className="mute">Connect once. AI EYE checks for new recorded calls every 30 minutes, imports them, and scores them on your scorecard. Calls are matched to executives by their email or name, so add your executives in Team with the same email they use in LeadSquared.</p>
       </div>
       {PROVIDERS.map((p) => <Card key={p.id} p={p} row={rows.find((r) => r.provider === p.id)} ctx={ctx} reload={load} />)}
       <div className="card">

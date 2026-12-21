@@ -29,10 +29,10 @@ Settings > Pages > Custom domain, add the DNS records GitHub shows, then add rep
 
 ## Integrations (automatic call import)
 
-Admin panel > Integrations. Connect LeadSquared (works for any dialer that sends recordings into LeadSquared) or Exotel by pasting the company's API keys. Every 5 minutes the Score calls workflow imports new recorded calls, then scores them. Keys are saved in a table no signed-in user can read; only the worker reads them.
+Admin panel > Integrations. Connect LeadSquared (works for any dialer that sends recordings into LeadSquared) or Exotel by pasting the company's API keys. Every 30 minutes the Score calls workflow imports new recorded calls, then scores them. Keys are saved in a table no signed-in user can read; only the worker reads them.
 
 ## How scoring runs
-Upload a call in the admin panel. The **Score calls** workflow checks every 5 minutes (GitHub sometimes runs it a few minutes late) and scores waiting calls. With Groq: about 1 minute per call. Without Groq: roughly 5 to 10 minutes per call. You can also run it now from Actions > Score calls > Run workflow.
+Upload a call in the admin panel. The **Score calls** workflow checks every 30 minutes (GitHub sometimes runs it a few minutes late) and scores waiting calls. With Groq: about 1 minute per call. Without Groq: roughly 5 to 10 minutes per call. You can also run it now from Actions > Score calls > Run workflow.
 
 ## Free limits to watch
 - Supabase free: 500 MB database, 1 GB recordings; the project pauses after 7 days without use.

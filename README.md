@@ -4,7 +4,7 @@ AI audits for sales calls. Runs on **GitHub + Supabase** only, all on free plans
 
 - **GitHub Pages** serves the website (a static Next.js export).
 - **Supabase** handles Google login, the database and the private recordings bucket.
-- **GitHub Actions** (`.github/workflows/score-calls.yml`) transcribes and scores uploaded calls every 5 minutes. It uses Groq if the `GROQ_API_KEY` secret is set (fast, best quality); otherwise free open-source models (faster-whisper + Qwen 2.5 7B) run inside the Actions machine.
+- **GitHub Actions** (`.github/workflows/score-calls.yml`) transcribes and scores uploaded calls every 30 minutes. It uses Groq if the `GROQ_API_KEY` secret is set (fast, best quality); otherwise free open-source models (faster-whisper + Qwen 2.5 7B) run inside the Actions machine.
 
 ## Panels and access
 - **Founder**: every company, every call, every dispute. Added only by SQL (`supabase/seed-founder.sql`).
