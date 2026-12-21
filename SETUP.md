@@ -1,7 +1,7 @@
 # AI EYE setup: GitHub + Supabase (free)
 
 Secret keys go only into GitHub's **Secrets** screen, never into code, chat or files.
-The repo must be **public**: free GitHub Pages and unlimited free Actions minutes need that. The code has no secrets; data stays locked in Supabase.
+The repo is **private**. The website is hosted on Cloudflare Pages (free, builds from `main`). Calls are scored by GitHub Actions every 30 minutes, which fits the free private-repo minutes (2,000/month); watch usage under Settings > Billing if call volume grows.
 
 ## 1. Supabase (login, database, recordings)
 1. supabase.com > Continue with GitHub > New project > name `ai-eye`, region **Mumbai**. Save the database password somewhere safe.
