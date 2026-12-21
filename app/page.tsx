@@ -115,7 +115,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
+      <section className="band" style={{ background: 'var(--sea)' }}><div className="wrap"><h2>Our Products</h2><div className="g2"><div className="card"><h3>AI EYE — Call Audit</h3><p className="mute">AI audits for every sales call. Every call scored on your own scorecard, with proof from the call and one clear fix for each executive.</p><Link className="btn p" href="/pricing/">Explore AI EYE</Link></div><div className="card"><h3>XChat CRM — WhatsApp CRM</h3><p className="mute">WhatsApp bulk messaging on the official WhatsApp Business API, with a shared team inbox, contacts, automations and a sales pipeline. Plans from ₹999/month.</p><a className="btn p" href="https://crm.thexwear.com">Explore XChat CRM</a></div></div></div></section></main>
     </>
   );
 }
