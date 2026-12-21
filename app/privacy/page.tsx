@@ -119,7 +119,7 @@ export default function Privacy() {
             <p>
               For questions, requests or complaints about your data, contact our Grievance Officer, Amarjeet Singh, at{' '}
               <a href="mailto:officialamarx@gmail.com">officialamarx@gmail.com</a> or on WhatsApp at{' '}
-              <a href="https://wa.me/919116225242">+91 91162 25242</a>.
+              <a href="https://wa.me/919116225442">+91 91162 25442</a>.
             </p>
           </div>
         </div>
