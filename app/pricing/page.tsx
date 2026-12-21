@@ -17,7 +17,7 @@ export default function Pricing() {
       <section className="band"><div className="wrap">
         <h2>Pricing</h2>
         <p className="mute">Pay per executive. Every plan audits all your calls. Prices exclude 18% GST.</p>
-        <div className="fix" style={{ marginBottom: 14 }}><b>Free trial: 2–3 calls audited free</b>Send us 2–3 of your own sales calls and see the full reports before you pay. <Link href="/book/">Book your free trial</Link> or <a href="https://wa.me/919116225242" target="_blank" rel="noopener">message us on WhatsApp</a>.</div>
+        <div className="fix" style={{ marginBottom: 14 }}><b>Free trial: 2–3 calls audited free</b>Send us 2–3 of your own sales calls and see the full reports before you pay. <Link href="/book/">Book your free trial</Link> or <a href="https://wa.me/919116225442" target="_blank" rel="noopener">message us on WhatsApp</a>.</div>
         <div className="btns" role="group" aria-label="Billing" style={{ marginBottom: 14 }}>
           <button className={`btn tog ${!yearly ? 'on' : ''}`} type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>Monthly</button>
           <button className={`btn tog ${yearly ? 'on' : ''}`} type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>Yearly (2 months free)</button>
