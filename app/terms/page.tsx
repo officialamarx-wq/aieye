@@ -59,7 +59,7 @@ export default function Terms() {
             <h3>12. Contact</h3>
             <p>
               Amarjeet Singh, Founder, AI EYE: <a href="mailto:officialamarx@gmail.com">officialamarx@gmail.com</a> or WhatsApp{' '}
-              <a href="https://wa.me/919116225242">+91 91162 25242</a>.
+              <a href="https://wa.me/919116225442">+91 91162 25442</a>.
             </p>
           </div>
         </div>
