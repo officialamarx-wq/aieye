@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { PublicPage } from '@/lib/PublicPage';
 
 const PLANS: [string, number, string, string[]][] = [
-  ['Starter', 1500, 'Up to 10 executives', ['Your own scorecard', 'Admin and executive panels', 'Upload calls or send them by API']],
-  ['Team', 2500, 'Most popular', ['Everything in Starter', 'LeadSquared and dialer sync', 'Disputes that train the AI', 'Coaching dashboard']],
-  ['Enterprise', 0, 'For 100+ executives', ['Custom scorecards per campaign', 'Data stored in India, single sign-on', 'Calibration with your QA team']],
+  ['Starter', 1500, 'Up to 10 executives', ['Your own scorecard', 'Admin and executive panels', 'Upload calls from your panel']],
+  ['Team', 2500, 'Recommended', ['Everything in Starter', 'LeadSquared and dialer sync', 'Disputes that train the AI', 'Coaching dashboard']],
+  ['Enterprise', 0, 'For 100+ executives', ['Custom scorecards per campaign', 'Single sign-on', 'Calibration with your QA team']],
 ];
 const inr = (n: number) => '₹' + n.toLocaleString('en-IN');
 
@@ -17,6 +17,7 @@ export default function Pricing() {
       <section className="band"><div className="wrap">
         <h2>Pricing</h2>
         <p className="mute">Pay per executive. Every plan audits all your calls. Prices exclude 18% GST.</p>
+        <div className="fix" style={{ marginBottom: 14 }}><b>Free trial available</b>Try AI EYE on your own calls before you pay. <Link href="/book/">Book your free trial</Link> or <a href="https://wa.me/919116225242" target="_blank" rel="noopener">message us on WhatsApp</a>.</div>
         <div className="btns" role="group" aria-label="Billing" style={{ marginBottom: 14 }}>
           <button className={`btn tog ${!yearly ? 'on' : ''}`} type="button" aria-pressed={!yearly} onClick={() => setYearly(false)}>Monthly</button>
           <button className={`btn tog ${yearly ? 'on' : ''}`} type="button" aria-pressed={yearly} onClick={() => setYearly(true)}>Yearly (2 months free)</button>

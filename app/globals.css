@@ -87,3 +87,11 @@ ol.guide li>b:first-child{display:block;font-size:17px}
 .hero .g2{align-items:center}
 
 .logos .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;opacity:.85}.logos .tag.live{background:var(--ok);color:#fff;border-color:var(--ok);opacity:1}.logos .soon{opacity:.6}
+
+.wa-float{position:fixed;right:18px;bottom:18px;z-index:6;display:inline-flex;align-items:center;gap:8px;padding:10px 16px 10px 12px;border-radius:99px;background:#1fa855;color:#fff;font-weight:700;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.wa-float:hover{background:#178a45}
+@media(max-width:600px){.wa-float span{display:none}.wa-float{padding:12px}}
+.founder{align-items:center}
+.nf{text-align:center;padding-block:80px}
+.nf b{display:block;font-size:72px;font-weight:800;color:var(--acc);line-height:1}
+footer.band{padding-bottom:84px}

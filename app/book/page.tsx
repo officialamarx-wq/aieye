@@ -29,10 +29,10 @@ function BookForm() {
   }
   return (
     <section className="band"><div className="wrap" style={{ maxWidth: 820 }}>
-      <h2>{plan ? `Start with ${plan}` : 'Book a free audit'}</h2>
+      <h2>{plan ? `Start with ${plan}` : 'Book a free trial or audit'}</h2>
       <p className="mute">{plan
         ? 'Tell us about your team. We set up your account with you on a short call and send a payment link.'
-        : 'Send us one real sales call. We audit it and walk you through the report on a 20-minute call.'}</p>
+        : 'Send us one real sales call. We audit it free and walk you through the report on a 20-minute call. Prefer WhatsApp? Message us at +91 91162 25242.'}</p>
       <form className="card" onSubmit={submit}>
         <div className="row">
           <div><label htmlFor="company">Company</label><input id="company" name="company" autoComplete="organization" required /></div>

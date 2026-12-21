@@ -5,9 +5,9 @@ import { useProfile } from '@/lib/useProfile';
 
 const STATS = [
   ['100%', 'of calls audited, not a 2% sample'],
-  ['3 panels', 'AI EYE team, company admin and executive, each sees only what it should'],
+  ['2 panels', 'company admin and executive, each sees only what it should'],
   ['Minutes', 'from upload to a scored call with proof'],
-  ['1 day', 'to go live with your team'],
+  ['Free', 'trial on your own calls before you pay'],
 ];
 const FEATURES = [
   ['Proof for every score', 'Each score quotes the exact moment in the call, with its timestamp.'],
@@ -37,7 +37,8 @@ export default function Home() {
                 and shows every executive exactly what to fix.
               </p>
               <div className="btns">
-                <Link className="btn p" href="/pricing/">Buy AI EYE</Link>
+                <Link className="btn p" href="/book/">Start free trial</Link>
+                <Link className="btn" href="/pricing/" style={{ borderColor: 'var(--bg)', color: 'var(--bg)' }}>See pricing</Link>
                 <Link className="btn" href={profile ? '/app/' : '/login/'} style={{ borderColor: 'var(--bg)', color: 'var(--bg)' }}>{profile ? 'Open my panel' : 'Log in'}</Link>
               </div>
               <p className="note" style={{ marginTop: 12, color: 'inherit', opacity: 0.8 }}>Works on calls in English, Hindi and other Indian languages. Reports are always in English.</p>
@@ -64,9 +65,8 @@ export default function Home() {
         </section>
         <section className="band">
           <div className="wrap">
-            <h2>Three panels, one source of truth</h2>
-            <div className="g3" style={{ marginTop: 14 }}>
-              <div className="card"><h3>AI EYE team panel</h3><p className="mute">For the AI EYE team. Every customer company, every call and every dispute in one place.</p></div>
+            <h2>Two panels, one source of truth</h2>
+            <div className="g2" style={{ marginTop: 14 }}>
               <div className="card"><h3>Company admin panel</h3><p className="mute">For owners, sales heads and QA. Your company only: all executives, calls, recordings, scorecard and disputes.</p></div>
               <div className="card"><h3>Executive panel</h3><p className="mute">For each sales executive. Your own calls only, with the recording, your coaching and a dispute button.</p></div>
             </div>
@@ -95,6 +95,24 @@ export default function Home() {
             <h2>Plugs into the tools your team already uses</h2>
             <div className="logos" style={{ marginTop: 14 }}>{LOGOS.map((l) => <span key={l}>{l} <small className="tag live">Live</small></span>)}{VIA_LSQ.map((l) => <span key={l}>{l} <small className="tag">via LeadSquared</small></span>)}{SOON.map((l) => <span key={l} className="soon">{l} <small className="tag">Coming soon</small></span>)}</div>
             <p style={{ marginTop: 12 }}><Link href="/setup/">See the LeadSquared setup guide</Link></p>
+          </div>
+        </section>
+        <section className="band">
+          <div className="wrap g2 founder">
+            <div>
+              <h2>Built by someone who lives on sales calls</h2>
+              <p>AI EYE is built by <b>Amarjeet Singh</b>, who has spent years on the phone in customer service, lead generation and sales counselling.</p>
+              <p className="mute">A QA team can listen to only a few calls a day, so most executives never hear what went wrong on the rest. AI EYE was built to fix that: every call checked, every score backed by the exact moment in the call, and one clear fix for the next call.</p>
+            </div>
+            <div className="card">
+              <span className="pill">Founder</span>
+              <h3 style={{ marginTop: 10 }}>Amarjeet Singh</h3>
+              <p className="mute">Founder, AI EYE · Noida, India</p>
+              <div className="btns">
+                <a className="btn p" href="https://wa.me/919116225242" target="_blank" rel="noopener">WhatsApp +91 91162 25242</a>
+                <a className="btn" href="mailto:officialamarx@gmail.com">Email us</a>
+              </div>
+            </div>
           </div>
         </section>
       </main>

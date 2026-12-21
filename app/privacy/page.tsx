@@ -117,8 +117,9 @@ export default function Privacy() {
 
             <h3>13. Contact and grievance officer</h3>
             <p>
-              For questions, requests or complaints about your data, contact our Grievance Officer at{' '}
-              <a href="mailto:officialamarx@gmail.com">officialamarx@gmail.com</a>.
+              For questions, requests or complaints about your data, contact our Grievance Officer, Amarjeet Singh, at{' '}
+              <a href="mailto:officialamarx@gmail.com">officialamarx@gmail.com</a> or on WhatsApp at{' '}
+              <a href="https://wa.me/919116225242">+91 91162 25242</a>.
             </p>
           </div>
         </div>

@@ -20,7 +20,7 @@ export function Header({ profile, signedIn }: { profile?: Profile | null; signed
         <nav>
           <Link href="/pricing/">Pricing</Link>
           <Link href="/setup/">LeadSquared setup</Link>
-          <Link href="/book/">Free audit</Link>
+          <Link href="/book/">Free trial</Link>
           {profile && (
             <>
               {profile.role === 'founder' && <Link href="/founder/">AI EYE team panel</Link>}
