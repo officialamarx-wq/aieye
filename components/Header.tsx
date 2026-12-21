@@ -18,7 +18,7 @@ export function Header({ profile, signedIn }: { profile?: Profile | null; signed
       <div className="wrap">
         <Logo />
         <nav>
-          <Link href="/pricing/">Pricing</Link>
+          <details style={{ position: 'relative' }}><summary style={{ cursor: 'pointer', listStyle: 'none' }}>Products ▾</summary><div style={{ position: 'absolute', top: '100%', left: 0, zIndex: 50, minWidth: 240, padding: 8, borderRadius: 12, background: 'var(--ink, #111)', boxShadow: '0 16px 40px rgba(0,0,0,.35)' }}><Link href="/" style={{ display: 'block', padding: '8px 10px', whiteSpace: 'nowrap' }}>AI EYE — Call Audit</Link><a href="https://crm.thexwear.com" style={{ display: 'block', padding: '8px 10px', whiteSpace: 'nowrap' }}>XChat CRM — WhatsApp CRM</a></div></details><Link href="/pricing/">Pricing</Link>
           <Link href="/setup/">LeadSquared setup</Link>
           <Link href="/book/">Free trial</Link>
           {profile && (
