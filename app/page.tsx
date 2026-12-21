@@ -7,14 +7,14 @@ const STATS = [
   ['100%', 'of calls audited, not a 2% sample'],
   ['2 panels', 'company admin and executive, each sees only what it should'],
   ['Minutes', 'from upload to a scored call with proof'],
-  ['Free', 'trial on your own calls before you pay'],
+  ['Free', 'audit of 2–3 of your own calls before you pay'],
 ];
 const FEATURES = [
   ['Proof for every score', 'Each score quotes the exact moment in the call, with its timestamp.'],
   ['Your scorecard', 'Change parameters and their weight in minutes.'],
   ['Disputes that teach the AI', 'Accepted disputes become rules the AI follows on every future call.'],
   ['Coaching, not just marks', 'One clear fix per parameter with what to do better.'],
-  ['English reports', 'Calls in Hindi and other Indian languages are reported in plain English.'],
+  ['English reports', 'Calls in Hindi, English and Punjabi are reported in plain English.'],
   ['Private by design', 'Executives can only open their own recordings. Companies never see each other.'],
 ];
 const LOGOS = ['LeadSquared', 'Exotel'];
@@ -41,7 +41,7 @@ export default function Home() {
                 <Link className="btn" href="/pricing/" style={{ borderColor: 'var(--bg)', color: 'var(--bg)' }}>See pricing</Link>
                 <Link className="btn" href={profile ? '/app/' : '/login/'} style={{ borderColor: 'var(--bg)', color: 'var(--bg)' }}>{profile ? 'Open my panel' : 'Log in'}</Link>
               </div>
-              <p className="note" style={{ marginTop: 12, color: 'inherit', opacity: 0.8 }}>Works on calls in English, Hindi and other Indian languages. Reports are always in English.</p>
+              <p className="note" style={{ marginTop: 12, color: 'inherit', opacity: 0.8 }}>Works on calls in Hindi, English and Punjabi. Reports are always in English.</p>
             </div>
             <div className="card" style={{ color: 'var(--ink)' }}>
               <div className="rtop">

@@ -23,7 +23,7 @@ export default function Terms() {
             <p>AI EYE transcribes and scores sales calls that your company uploads or connects, against the scorecard your company sets, and shows the results in the admin and executive panels. Features marked &quot;Coming soon&quot; are not yet available.</p>
 
             <h3>2. Free trial and free audit</h3>
-            <p>We may offer a free trial or a free audit of sample calls. Its length and limits are agreed with you before it starts. We may end or change a free trial at any time. Nothing is charged unless you choose a paid plan.</p>
+            <p>We may offer a free trial, which is a free audit of 2 to 3 of your calls. Any other limits are agreed with you before it starts. We may end or change a free trial at any time. Nothing is charged unless you choose a paid plan.</p>
 
             <h3>3. Plans and payment</h3>
             <p>Paid plans are billed per executive, monthly or yearly, as shown on the <Link href="/pricing/">pricing page</Link> or agreed in writing. Prices exclude GST, which is added as required by law. We send a payment link before your plan starts. If a payment is not made, we may pause access until it is.</p>
