@@ -109,7 +109,7 @@ export default function Home() {
               <h3 style={{ marginTop: 10 }}>Amarjeet Singh</h3>
               <p className="mute">Founder, AI EYE · Noida, India</p>
               <div className="btns">
-                <a className="btn p" href="https://wa.me/919116225242" target="_blank" rel="noopener">WhatsApp +91 91162 25242</a>
+                <a className="btn p" href="https://wa.me/919116225442" target="_blank" rel="noopener">WhatsApp +91 91162 25442</a>
                 <a className="btn" href="mailto:officialamarx@gmail.com">Email us</a>
               </div>
             </div>
