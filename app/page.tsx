@@ -17,7 +17,9 @@ const FEATURES = [
   ['English reports', 'Calls in Hindi and other Indian languages are reported in plain English.'],
   ['Private by design', 'Executives can only open their own recordings. Companies never see each other.'],
 ];
-const LOGOS = ['LeadSquared', 'Exotel', 'Ozonetel', 'Knowlarity', 'Tata Smartflo', 'Salesforce', 'Zoho CRM', 'HubSpot', 'Slack', 'WhatsApp', 'REST API'];
+const LOGOS = ['LeadSquared', 'Exotel'];
+const VIA_LSQ = ['Ozonetel', 'Knowlarity', 'Tata Smartflo'];
+const SOON = ['Salesforce', 'Zoho CRM', 'HubSpot', 'Slack', 'WhatsApp', 'REST API'];
 const SAMPLE: [string, number][] = [['Need discovery', 9], ['Objection handling', 8], ['Urgency and offer', 5], ['Closing attempt', 9]];
 
 export default function Home() {
@@ -43,7 +45,7 @@ export default function Home() {
             <div className="card" style={{ color: 'var(--ink)' }}>
               <div className="rtop">
                 <div className="ring" style={{ ['--p' as string]: 82 }}><div><b>82</b><small>of 100</small></div></div>
-                <div><b style={{ fontSize: 18 }}>Priya K. · Demo call · 2:40</b><br /><span className="pill ok">Compliance passed</span> <span className="pill">Won</span>
+                <div><b style={{ fontSize: 18 }}>Priya K. · Demo call · 2:40</b><br /><span className="pill warn">Demo</span> <span className="pill ok">Compliance passed</span> <span className="pill">Won</span>
                   <p className="ev" style={{ marginTop: 6 }}>Strong discovery and value-based close.</p></div>
               </div>
               {SAMPLE.map(([n, v]) => (
@@ -51,7 +53,7 @@ export default function Home() {
                   <div className="bar"><i className={v < 5 ? 'lo' : v >= 8 ? 'hi' : ''} style={{ width: `${v * 10}%` }} /></div></div>
               ))}
               <div className="fix"><b>Next time</b>“The setup offer is valid until Friday.”</div>
-              <p className="note">Sample report</p>
+              <p className="note">Sample report with demo data, not a real customer call.</p>
             </div>
           </div>
         </section>
@@ -91,7 +93,7 @@ export default function Home() {
         <section className="band" style={{ background: 'var(--sea)' }}>
           <div className="wrap">
             <h2>Plugs into the tools your team already uses</h2>
-            <div className="logos" style={{ marginTop: 14 }}>{LOGOS.map((l) => <span key={l}>{l}</span>)}</div>
+            <div className="logos" style={{ marginTop: 14 }}>{LOGOS.map((l) => <span key={l}>{l} <small className="tag live">Live</small></span>)}{VIA_LSQ.map((l) => <span key={l}>{l} <small className="tag">via LeadSquared</small></span>)}{SOON.map((l) => <span key={l} className="soon">{l} <small className="tag">Coming soon</small></span>)}</div>
             <p style={{ marginTop: 12 }}><Link href="/setup/">See the LeadSquared setup guide</Link></p>
           </div>
         </section>

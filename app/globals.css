@@ -85,3 +85,5 @@ ol.guide li>b:first-child{display:block;font-size:17px}
 .role .av.f{background:var(--acc);color:#fff}.role .av.e{background:var(--sea);color:var(--ink)}
 .role small{display:block;color:var(--mute)}
 .hero .g2{align-items:center}
+
+.logos .tag{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;border:1px solid var(--line);margin-left:6px;opacity:.85}.logos .tag.live{background:var(--ok);color:#fff;border-color:var(--ok);opacity:1}.logos .soon{opacity:.6}
